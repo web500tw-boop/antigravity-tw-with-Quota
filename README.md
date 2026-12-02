@@ -1,11 +1,11 @@
 # Antigravity 台灣繁體中文 ＋ 右上角儀表（Context Meter）一鍵共存整合
 
-[![Platform](https://img.shields.io/badge/Platform-Windows-blue.svg)](#快速開始)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-blue.svg)](#快速開始)
 [![Locale](https://img.shields.io/badge/Locale-繁體中文%20(台灣%20zh--TW)-brightgreen.svg)](#功能特色)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.12.0-339933.svg)](#環境需求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-讓 **Google Antigravity 桌面版** 同時擁有 **完整台灣繁體中文介面**（主畫面、設定頁、原生選單、系統匣、Sidecar 面板）與 **右上角對話上下文／生成速度／Token 用量儀表（含全繁體面板設定）** 的 Windows 一鍵整合方案。
+讓 **Google Antigravity 桌面版** 同時擁有 **完整台灣繁體中文介面**（主畫面、設定頁、原生選單、系統匣、Sidecar 面板）與 **右上角對話上下文／生成速度／Token 用量儀表（含全繁體面板設定）** 的 Windows / macOS 一鍵整合方案。
 
 ---
 
@@ -46,7 +46,7 @@
 ## 🚀 快速開始
 
 ### 環境需求
-- 作業系統：Windows 10 / 11
+- 作業系統：Windows 10 / 11 或 macOS（已於 macOS Antigravity v2.36.0 實測通過）
 - [Node.js](https://nodejs.org/) **v22.12.0 以上**（安裝時一路點「下一步」即可，執行期無須額外執行 `npm install`）
 - 本機已安裝官方 **Antigravity 桌面版**（含乾淨英文原版備份或尚未受損的 `app.asar`）
 
@@ -71,8 +71,30 @@
 4. 看到 **`[成功] Antigravity 台灣繁體中文 ＋ 右上角儀表 安裝完成！`** 後，重新開啟 Antigravity 即可。
 
 ### 還原官方英文原版
-1. 完全關閉 Antigravity。
-2. 點兩下執行 **`點兩下還原官方原版.bat`**。
+1. 完全關閉 Antigravity（macOS 請按 `Cmd + Q`）。
+2. Windows：點兩下執行 **`點兩下還原官方原版.bat`**；macOS：於終端機執行 `npm run restore`。
+
+### 🍎 macOS 使用說明
+macOS 版 `/Applications/Antigravity.app` 啟用了 `ElectronAsarIntegrity`（SHA-256）與官方簽章，因此本專案在 macOS 上會自動：
+1. 寫入前先進行目錄權限預檢（避免缺少權限時誤觸回滾警報），並備份 `Contents/Info.plist` 快照。
+2. 於疊加 Context Meter 時啟用 `allowIntegrityOverride` 並保護原有繁中補丁。
+3. 套用完成後呼叫 `antigravity2-TW` 內建的 `resignAppOnMac()`，同步更新 `Contents/Info.plist` 內的 `ElectronAsarIntegrity` 雜湊值、執行本機 ad-hoc 重簽（`codesign --force --deep --sign -`），並獨立比對 `Info.plist` 雜湊與執行 `codesign --verify --deep --strict` 驗證（不符則自動回滾）。
+
+**前置權限需求（macOS 13 以上）：**
+- 請先至 **「系統設定 → 隱私權與安全性 → App 管理」**，為要執行指令的終端機（如 終端機、iTerm2 等）開啟權限並重開終端機，否則寫入 `/Applications/Antigravity.app` 會被系統以 `EPERM` 擋下。
+
+**macOS 安裝步驟：**
+1. 按 **`Cmd + Q`** 完全退出 Antigravity。
+2. 於終端機進入本專案目錄並執行：
+   ```bash
+   npm run dry-run        # 先做隔離乾跑預檢（不改動真實 App）
+   npm run install-patch  # 實際套用台灣繁體中文＋右上角儀表並重簽
+   ```
+3. 重新開啟 Antigravity 即可（首次以 ad-hoc 重簽開啟時，macOS 可能會重新詢問檔案／鑰匙圈權限）。
+
+**macOS 還原方式：**
+- **快速還原英文介面**：完全退出 Antigravity 後於終端機執行 `npm run restore`（此方式會還原官方英文原版 `app.asar` 並重新 ad-hoc 簽章，讓 App 可正常啟動）。
+- **完全還原官方原簽章狀態（替代方案）**：若希望完全回到含 Google 官方簽章的純淨狀態，直接將 `/Applications/Antigravity.app` 移至垃圾桶，再從官網重新下載安裝最乾淨；您的對話紀錄與設定皆保存在 `~/Library/Application Support/Antigravity`，完全不受影響。
 
 ---
 
@@ -98,16 +120,16 @@ npm run restore
 
 ## ⚠️ 重要使用注意事項
 
-1. **切勿啟用 `antigravity2-TW` 的 Windows 背景自動守護排程**：背景守護每 5 分鐘會偵測並重寫 `app.asar`，進而洗掉右上角儀表功能。
+1. **切勿啟用 `antigravity2-TW` 的背景自動守護（Windows 排程 / macOS LaunchAgent）**：背景守護會定期偵測並重寫 `app.asar`，進而洗掉右上角儀表功能。
 2. **切勿在 Context Meter 面板中開啟內建簡體「中文漢化」開關或執行「線上更新」**：面板內線上更新會以下游簡中版覆蓋目前整合狀態。
-3. **Antigravity 官方升級後如何處理**：若官方更新後介面變回英文或儀表消失，只需完全關閉 Antigravity，再次點兩下 `點兩下安裝繁體中文與右上角儀表.bat` 即可重新套用。
+3. **Antigravity 官方升級後如何處理**：若官方更新後介面變回英文或儀表消失，只需完全關閉 Antigravity，再次點兩下 `點兩下安裝繁體中文與右上角儀表.bat`（macOS 則重新執行 `npm run install-patch`）即可重新套用。
 
 ---
 
 ## 🩺 疑難排解
 
-- 實際執行 `.bat` 時，完整輸出與錯誤堆疊會自動記錄於專案根目錄的 **`last_run.log`**。
-- 若遇到寫入權限問題（例如 Antigravity 安裝於 `C:\Program Files\Antigravity`），請對 `.bat` 按右鍵選擇「以系統管理員身分執行」。
+- 實際執行 `.bat` 或 `npm run install-patch` 時，完整輸出與錯誤堆疊會自動記錄於專案根目錄的 **`last_run.log`**。
+- 若遇到寫入權限問題：Windows（例如安裝於 `C:\Program Files\Antigravity`）請對 `.bat` 按右鍵選擇「以系統管理員身分執行」；macOS 13 以上請至「系統設定 → 隱私權與安全性 → App 管理」為終端機開啟權限後重開終端機。
 - 若找不到乾淨官方原版 `app.asar` 基準檔，請先重新執行 Antigravity 官方安裝程式進行修復後，再重跑本專案一鍵安裝。
 
 ---

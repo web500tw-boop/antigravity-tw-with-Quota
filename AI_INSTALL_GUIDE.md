@@ -11,7 +11,19 @@
 
 ---
 
-## 步驟 1：檢查並自動補齊 Windows 環境
+## 步驟 1：檢查並自動補齊環境（Windows / macOS）
+
+### macOS 環境檢查
+```bash
+plutil -p /Applications/Antigravity.app/Contents/Info.plist | grep -E "CFBundleShortVersionString|CFBundleVersion"
+node -v
+git --version
+```
+- 若缺少 Node.js 或版本低於 `22.12.0`，可透過 Homebrew（`brew install node`）或官方安裝程式補齊。
+- macOS 13 以上執行實際套用前，請提醒使用者確認終端機已於「系統設定 → 隱私權與安全性 → App 管理」開啟權限，否則寫入 `/Applications/Antigravity.app` 會被系統攔截（腳本已內建寫入前預檢與提示）。
+- 在 **Antigravity 內部對話** 中完成 `npm run check` 與 `npm run dry-run` 後，請引導使用者按 **`Cmd + Q`** 完全退出 Antigravity，再於系統終端機執行 `npm run install-patch`（腳本會自動同步更新 `Info.plist` 的 `ElectronAsarIntegrity`、進行本機 ad-hoc 重簽並獨立驗證雜湊與簽章）。
+
+### Windows 環境檢查
 
 不要讓使用者自己查版本，請先檢查 Antigravity 安裝位置與 Node.js 版本（需要 **Node.js >= 22.12.0**）：
 
